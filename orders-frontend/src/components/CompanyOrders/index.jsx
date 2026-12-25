@@ -45,11 +45,17 @@ export default function CompanyOrders() {
     const [updatingId, setUpdatingId] = useState(null);
     const [deletingId, setDeletingId] = useState(null);
 
-    useEffect(() => {
+    const fetchOrders = () => {
         axios.get(`${API}/api/company/admin/orders`, { headers: { Authorization: token } })
             .then(res => setOrders(res.data))
             .catch(console.error)
             .finally(() => setLoading(false));
+    };
+
+    useEffect(() => {
+        fetchOrders();
+        const interval = setInterval(fetchOrders, 30000);
+        return () => clearInterval(interval);
     }, [token]);
 
     const handleStatusChange = async (orderId, status) => {

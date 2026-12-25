@@ -44,7 +44,7 @@ export default function AllOrders() {
     const [updatingId, setUpdatingId] = useState(null);
     const [filter, setFilter] = useState('all'); // 'all' | 'online' | 'company'
 
-    useEffect(() => {
+    const fetchOrders = () => {
         Promise.all([
             axios.get(`${API}/api/orders`),
             axios.get(`${API}/api/company/admin/orders`, { headers: { Authorization: token } }),
@@ -59,6 +59,12 @@ export default function AllOrders() {
             })
             .catch(console.error)
             .finally(() => setLoading(false));
+    };
+
+    useEffect(() => {
+        fetchOrders();
+        const interval = setInterval(fetchOrders, 30000);
+        return () => clearInterval(interval);
     }, [token]);
 
     const handleStatusChange = async (orderId, status) => {
